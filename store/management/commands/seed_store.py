@@ -102,17 +102,18 @@ CONSUMPTION = [
     ("حرفه ای", "بیشتر از 1000 گرم", "بیشتر از ۱۰ فنجان در روز", 5, 4),
 ]
 
+# (name, slug, type, weight, price, grade, bestseller, new, featured, popular, order)
 PRODUCTS = [
-    ("قهوه دانه دارکریست ستون", "darkroast-column-bean", "دانه", "۷۰۰ گرم", 1750000, "nik", True, 0),
-    ("قهوه دانه دارکریست ستون", "darkroast-column-bean-2", "دانه", "۷۰۰ گرم", 1790000, "nik", True, 1),
-    ("قهوه دانه دارکریست ستون", "darkroast-column-bean-3", "دانه", "۷۰۰ گرم", 1765000, "nik", True, 2),
-    ("قهوه اسپرسو خانه ترکیبی", "home-espresso-blend", "اسپرسو", "۷۰ گرم", None, "motevaset", True, 3),
-    ("قهوه اسپرسو خانه دارکریست ستون", "home-espresso-darkroast-1", "اسپرسو", "۱۰۰ گرم", None, "motevaset", True, 4),
-    ("قهوه اسپرسوی خانه دارکریست ستون", "home-espresso-darkroast-2", "اسپرسو", "", 1390000, "motevaset", True, 5),
-    ("قهوه اسپرسوی خانه دارکریست ستون", "home-espresso-darkroast-3", "اسپرسو", "", 1785000, "motevaset", True, 6),
-    ("قهوه دانه دارکریست ویژه", "darkroast-special-bean", "دانه", "۱ کیلوگرم", 2450000, "nik", True, 7),
-    ("قهوه اسپرسو کلاسیک", "espresso-classic", "اسپرسو", "۲۵۰ گرم", 980000, "motevaset", False, 8),
-    ("قهوه دانه عربیکا", "arabica-bean", "دانه", "۵۰۰ گرم", 2100000, "nik", False, 9),
+    ("قهوه دانه دارکریست ستون", "darkroast-column-bean", "دانه", "۷۰۰ گرم", 1750000, "nik", True, False, False, True, 0),
+    ("قهوه دانه دارکریست کلاسیک", "darkroast-classic-bean", "دانه", "۷۰۰ گرم", 1790000, "nik", True, False, False, False, 1),
+    ("قهوه دانه دارکریست نرم", "darkroast-soft-bean", "دانه", "۷۰۰ گرم", 1765000, "nik", False, True, False, False, 2),
+    ("قهوه اسپرسو خانه ترکیبی", "home-espresso-blend", "اسپرسو", "۷۰ گرم", None, "motevaset", True, False, False, True, 3),
+    ("قهوه اسپرسو خانه دارک", "home-espresso-dark", "اسپرسو", "۱۰۰ گرم", None, "motevaset", False, True, False, False, 4),
+    ("قهوه اسپرسوی خانه ملایم", "home-espresso-mild", "اسپرسو", "۲۵۰ گرم", 1390000, "motevaset", True, False, False, True, 5),
+    ("قهوه اسپرسوی خانه ویژه", "home-espresso-special", "اسپرسو", "۲۵۰ گرم", 1785000, "motevaset", False, False, True, False, 6),
+    ("قهوه دانه دارکریست ویژه", "darkroast-special-bean", "دانه", "۱ کیلوگرم", 2450000, "nik", True, False, True, False, 7),
+    ("قهوه اسپرسو کلاسیک", "espresso-classic", "اسپرسو", "۲۵۰ گرم", 980000, "motevaset", False, False, True, False, 8),
+    ("قهوه دانه عربیکا", "arabica-bean", "دانه", "۵۰۰ گرم", 2100000, "nik", False, True, False, True, 9),
 ]
 
 
@@ -166,6 +167,9 @@ class Command(BaseCommand):
             price,
             grade,
             is_bestseller,
+            is_new,
+            is_featured,
+            is_popular,
             order,
         ) in PRODUCTS:
             Product.objects.update_or_create(
@@ -178,10 +182,17 @@ class Command(BaseCommand):
                     "grade": grade,
                     "image": "☕",
                     "is_bestseller": is_bestseller,
+                    "is_new": is_new,
+                    "is_featured": is_featured,
+                    "is_popular": is_popular,
                     "is_active": True,
                     "order": order,
                 },
             )
+
+        # Drop products whose slug is no longer in PRODUCTS so repeated seeds
+        # converge on the declared catalog instead of accumulating rows.
+        Product.objects.exclude(slug__in=[row[1] for row in PRODUCTS]).delete()
 
         self.stdout.write(
             self.style.SUCCESS(

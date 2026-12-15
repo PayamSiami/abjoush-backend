@@ -165,7 +165,13 @@ class Product(models.Model):
         help_text="Emoji shown in the card badge.",
     )
 
-    is_bestseller = models.BooleanField(default=False)
+    # Each homepage shelf is an editorial flag rather than a price slice, so a
+    # product can sit on several shelves and merchandising happens in the admin.
+    is_bestseller = models.BooleanField(default=False, help_text="پرفروش ترین ها")
+    is_new = models.BooleanField(default=False, help_text="جدیدترین ها")
+    is_featured = models.BooleanField(default=False, help_text="پیشنهاد ویژه")
+    is_popular = models.BooleanField(default=False, help_text="محبوب ترین ها")
+
     is_active = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)

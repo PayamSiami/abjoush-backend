@@ -37,6 +37,10 @@ def serialize_product(product: Product) -> dict:
         "grade": product.grade_display,
         "gradeType": product.grade,
         "image": product.image,
+        "isBestseller": product.is_bestseller,
+        "isNew": product.is_new,
+        "isFeatured": product.is_featured,
+        "isPopular": product.is_popular,
     }
 
 
@@ -96,14 +100,36 @@ def serialize_consumption(tier: ConsumptionTier) -> dict:
 
 # ── Storefront ─────────────────────────────────────────────────────────────
 
+# Homepage shelves are editorial flags, not price or grade slices. Anything
+# added here must also exist as a section on the homepage.
+SHELF_FIELDS = {
+    "bestseller": "is_bestseller",
+    "new": "is_new",
+    "featured": "is_featured",
+    "popular": "is_popular",
+}
+
 
 @require_GET
 def product_list(request):
-    """All active products, optionally filtered by `?bestseller=1`."""
+    """All active products, optionally filtered by shelf or `?bestseller=1`."""
     products = Product.objects.filter(is_active=True)
 
     if request.GET.get("bestseller") in {"1", "true", "True"}:
         products = products.filter(is_bestseller=True)
+
+    shelf = request.GET.get("shelf")
+    if shelf:
+        field = SHELF_FIELDS.get(shelf)
+        if field is None:
+            return JsonResponse(
+                {
+                    "error": "unknown shelf",
+                    "allowed": sorted(SHELF_FIELDS),
+                },
+                status=400,
+            )
+        products = products.filter(**{field: True})
 
     return JsonResponse({"products": [serialize_product(p) for p in products]})
 
@@ -113,6 +139,18 @@ def bestsellers(request):
     """Dedicated shelf endpoint so the homepage can stay declarative."""
     products = Product.objects.filter(is_active=True, is_bestseller=True)
     return JsonResponse({"products": [serialize_product(p) for p in products]})
+
+
+@require_GET
+def shelves(request):
+    """Every homepage shelf in one round-trip, keyed by shelf name."""
+    active = Product.objects.filter(is_active=True)
+    return JsonResponse(
+        {
+            name: [serialize_product(p) for p in active.filter(**{field: True})]
+            for name, field in SHELF_FIELDS.items()
+        }
+    )
 
 
 @require_GET

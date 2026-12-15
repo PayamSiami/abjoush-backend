@@ -19,9 +19,28 @@ class WizardSubmissionAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ["name", "type_label", "weight", "price", "grade", "is_bestseller", "is_active"]
-    list_filter = ["is_bestseller", "is_active", "grade", "type_label"]
-    list_editable = ["is_bestseller", "is_active"]
+    list_display = [
+        "name",
+        "type_label",
+        "weight",
+        "price",
+        "grade",
+        "is_bestseller",
+        "is_new",
+        "is_featured",
+        "is_popular",
+        "is_active",
+    ]
+    list_editable = ["is_bestseller", "is_new", "is_featured", "is_popular", "is_active"]
+    list_filter = [
+        "is_bestseller",
+        "is_new",
+        "is_featured",
+        "is_popular",
+        "is_active",
+        "grade",
+        "type_label",
+    ]
     search_fields = ["name", "slug", "type_label"]
     prepopulated_fields = {"slug": ["name"]}
 

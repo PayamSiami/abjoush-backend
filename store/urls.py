@@ -7,6 +7,7 @@ urlpatterns = [
     path("products/", views.product_list, name="product_list"),
     path("products/<slug:slug>/", views.product_detail, name="product_detail"),
     path("bestsellers/", views.bestsellers, name="bestsellers"),
+    path("shelves/", views.shelves, name="shelves"),
     # Wizard options
     path("wizard/options/", views.wizard_options, name="wizard_options"),
     path("methods/", views.brew_method_list, name="brew_method_list"),
