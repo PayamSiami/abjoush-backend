@@ -33,11 +33,20 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-change-this-in-prod
 # Production must set DJANGO_DEBUG=False and let the web server serve /static/.
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('1', 'true', 'yes')
 
+# Loopback hosts are always allowed on top of whatever the environment lists.
+# A deployment-oriented .env usually names only the public domain; with that
+# alone, `runserver` answers every local request with an empty 400 „Bad Request“
+# from DisallowedHost, which looks like a broken route but is a host check.
+# This cannot expose the site: a `Host: 127.0.0.1` header only matches requests
+# that were actually addressed to the local interface.
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    for host in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
     if host.strip()
 ]
+for _loopback in ('localhost', '127.0.0.1', '[::1]'):
+    if _loopback not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_loopback)
 
 
 # Application definition
